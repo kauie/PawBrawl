@@ -1,0 +1,288 @@
+/* Paper poster and ringside lighting */
+body {
+  background:
+    radial-gradient(#9e732524 0.85px, transparent 1.1px) 0 0 / 6px 6px,
+    radial-gradient(ellipse 48% 75% at 50% 52%, #fff9eb 34%, transparent 100%),
+    repeating-conic-gradient(
+      from -2deg at 50% 39%,
+      #fffcf338 0deg 4deg,
+      transparent 4deg 11deg
+    ),
+    linear-gradient(108deg, #ffe3a7, #fff5d9 35%, #fff7e6 60%, #bce6f9);
+}
+body:before,
+body:after {
+  content: '';
+  position: fixed;
+  top: 13%;
+  width: 14vw;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(#c0703030 2px, transparent 2.2px) 0 0/12px 12px;
+  mask-image: linear-gradient(90deg, black, transparent);
+}
+body:after {
+  right: 0;
+  transform: scaleX(-1);
+  background-image: radial-gradient(#246fb62e 2px, transparent 2.2px);
+}
+header {
+  background: #fff9ebf2;
+}
+.beam {
+  animation: shine 5s ease-in-out infinite alternate;
+  transform-origin: 50px 0;
+}
+.flash {
+  animation: spark 3.2s ease-in-out infinite;
+  transform-origin: 0 -27px;
+}
+g:nth-child(3n) > .flash {
+  animation-delay: -1.1s;
+}
+g:nth-child(3n + 1) > .flash {
+  animation-delay: -2.2s;
+}
+@keyframes shine {
+  to {
+    transform: rotate(13deg);
+    opacity: 0.5;
+  }
+}
+@keyframes spark {
+  0%,
+  40%,
+  55%,
+  100% {
+    transform: scale(0.12);
+    opacity: 0.15;
+  }
+  45% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+.happy,
+.crosses,
+#embrace,
+.dizzy {
+  display: none;
+}
+#arena:is([data-outcome='dog'], [data-outcome='person']) #cat,
+#arena:is([data-outcome='cat'], [data-outcome='person']) #dog {
+  transform: translate(-32px, 104px) rotate(-32deg);
+  animation: tumble 0.65s both;
+}
+@keyframes tumble {
+  0% {
+    transform: var(--contact, none);
+  }
+  22% {
+    transform: translate(-74px, -18px) rotate(-28deg);
+  }
+  62% {
+    transform: translate(-40px, 119px) rotate(-38deg);
+  }
+  80% {
+    transform: translate(-35px, 88px) rotate(-29deg);
+  }
+  100% {
+    transform: translate(-32px, 104px) rotate(-32deg);
+  }
+}
+#arena:is([data-outcome='dog'], [data-outcome='person']) #cat,
+#arena:is([data-outcome='cat'], [data-outcome='person']) #dog {
+  & :is(.guard, .lead, .arm) {
+    transform: translateY(75px);
+    transition: transform 0.3s ease-in;
+  }
+  & :is(.bob, .guard, .ribbon) {
+    animation: none;
+  }
+  & .eyes {
+    display: none;
+  }
+  & .crosses {
+    display: block;
+  }
+}
+#arena:is([data-outcome='dog'], [data-outcome='person']) .catStars .dizzy,
+#arena:is([data-outcome='cat'], [data-outcome='person']) .dogStars .dizzy {
+  display: block;
+  animation: appear 0.24s 0.26s both;
+  transform: rotate(-7deg);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.star {
+  transform: translateX(calc((var(--i) - 1) * 78px));
+  animation: orbit 1.8s linear infinite;
+  animation-delay: calc(-0.6s * var(--i));
+}
+@keyframes orbit {
+  0%,
+  100% {
+    transform: translate(-90px, 0) rotate(0);
+  }
+  25% {
+    transform: translate(0, -18px) rotate(90deg) scale(0.78);
+  }
+  50% {
+    transform: translate(90px, 0) rotate(180deg);
+  }
+  75% {
+    transform: translate(0, 18px) rotate(270deg) scale(1.18);
+  }
+}
+#arena:is([data-outcome='dog'], [data-outcome='person']) .left,
+#arena:is([data-outcome='cat'], [data-outcome='person']) .right {
+  color: white;
+  background: #b61830;
+  &::after {
+    content: '  K.O.';
+    color: #ffe047;
+    display: inline-block;
+    margin-left: 0.35em;
+    animation: stamp 0.27s 0.35s both;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.1;
+  }
+  70% {
+    opacity: 1;
+    scale: 0.9;
+  }
+  to {
+    scale: 1;
+  }
+}
+#arena[data-outcome='person'] #call {
+  top: 21%;
+  color: #fff4ce;
+  background: #b61830;
+}
+#arena[data-outcome='cat'] #call,
+#arena[data-outcome='dog'] #call {
+  top: 35%;
+  font-size: clamp(18px, 3.1vw, 43px);
+}
+#arena[data-outcome='dog'] #call {
+  color: #79e2ff;
+}
+#arena[data-outcome='cat'] #cat,
+#arena[data-outcome='dog'] #dog {
+  & .happy {
+    display: block;
+  }
+  & .eyes {
+    display: none;
+  }
+  & .guard {
+    animation: cheer 1.4s ease-in-out infinite;
+    transform: translate(-95px, -158px) rotate(-20deg);
+  }
+}
+@keyframes cheer {
+  0%,
+  100% {
+    transform: translate(-94px, -152px) rotate(-18deg);
+  }
+  50% {
+    transform: translate(-80px, -201px) rotate(-26deg);
+  }
+}
+#arena[data-outcome='both'] {
+  & .split,
+  & .eyes,
+  & .guard,
+  & .lead,
+  & .arm {
+    display: none;
+  }
+  & .bob {
+    animation: none;
+  }
+  & .happy {
+    display: block;
+  }
+  & .fighter {
+    transform: translate(193px, 34px) rotate(8deg);
+    animation: cuddle 0.92s both;
+  }
+  & #embrace {
+    display: block;
+  }
+  & .squeeze {
+    transform-origin: 600px 355px;
+    animation: wrap 0.52s 0.34s both;
+  }
+  & .heart {
+    animation: floatUp 2.1s ease-in-out infinite;
+  }
+  & #call {
+    top: 90%;
+    font-size: clamp(13px, 2.1vw, 30px);
+    color: white;
+    background: #be2346;
+  }
+}
+@keyframes cuddle {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-20px, 16px) rotate(-5deg);
+  }
+  53% {
+    transform: translate(180px, 9px) rotate(3deg);
+  }
+  70% {
+    transform: translate(202px, 41px) rotate(10deg);
+  }
+  100% {
+    transform: translate(193px, 34px) rotate(8deg);
+  }
+}
+@keyframes wrap {
+  from {
+    transform: translateY(155px) scaleX(1.35);
+  }
+  65% {
+    transform: translateY(-7px) scaleX(0.95);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes floatUp {
+  0%,
+  100% {
+    transform: translateY(-8px) rotate(-7deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(8deg) scale(0.88);
+  }
+}
+@media (max-width: 700px) {
+  #arena[data-outcome='both'] #call {
+    top: 88%;
+    font-size: 3vw;
+  }
+  #arena[data-outcome='person'] #call {
+    font-size: 5vw;
+  }
+  #arena[data-outcome='dog'] #call,
+  #arena[data-outcome='cat'] #call {
+    font-size: 4.1vw;
+  }
+}

@@ -1,0 +1,391 @@
+#arena {
+  margin-bottom: 0;
+}
+.scoreboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto 22px;
+  background: var(--ink);
+  color: white;
+  padding: 10px 12px 6px 20px;
+  border-radius: 0 0 15px 15px;
+  gap: 18px;
+}
+.tally {
+  font-size: 14px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.tally b {
+  font: 900 17px 'Anybody Variable';
+  padding-top: 3px;
+  color: #ffca43;
+  min-width: 1ch;
+}
+.tally:nth-child(2) b {
+  color: #7ddeff;
+}
+.tally:nth-child(3) b {
+  color: #ff93ac;
+}
+.tally:nth-child(4) b {
+  color: #d4bdff;
+}
+.tally + .tally {
+  border-left: 1px solid #ffffff42;
+  padding-left: 16px;
+}
+#clearScore {
+  width: 30px;
+  height: 30px;
+  color: #eee9dc;
+  border-radius: 50%;
+}
+#clearScore svg {
+  width: 16px;
+}
+#clearScore:hover {
+  background: #ffffff26;
+}
+#drop {
+  flex-flow: row wrap;
+  padding: 16px 12px;
+  gap: 12px 15px;
+}
+#drop small {
+  width: 100%;
+  text-align: center;
+  margin: 0;
+}
+.action {
+  height: 48px;
+  background: #fffdf6;
+  border: 2px solid;
+  border-radius: 12px;
+  box-shadow: 3px 4px;
+  padding: 0 17px;
+}
+.action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#camera {
+  height: 56px;
+  border-width: 2.5px;
+  font-size: 17px;
+}
+#camera:hover {
+  background: #c4ebff;
+}
+footer {
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid #18162142;
+  padding-top: 15px;
+}
+#credit,
+#privacyLink,
+.textButton {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+#credit {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  gap: 7px;
+}
+#privacyLink {
+  margin-left: auto;
+}
+#privacyLink:hover,
+#credit:hover,
+.textButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#mode {
+  color: var(--ink);
+  min-height: 32px;
+}
+#guide {
+  width: min(548px, 94%);
+  padding: 24px;
+}
+#guide h2,
+#cameraDialog h2 {
+  font-size: 28px;
+}
+#guide h3 {
+  font-size: 17px;
+  margin: 18px 0 2px;
+}
+#guide p {
+  font-size: 16px;
+  margin: 6px 0 12px;
+  line-height: 1.45;
+}
+#close {
+  top: 24px;
+  right: 18px;
+}
+[role='tablist'] {
+  display: flex;
+  gap: 4px;
+  margin: 0 38px 22px 0;
+}
+[role='tab'] {
+  border: 2px solid transparent;
+  padding: 9px 12px;
+  font-size: 15px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+[role='tab'][aria-selected='true'] {
+  background: var(--gold);
+  border-color: var(--ink);
+  box-shadow: 2px 2px;
+}
+[role='tabpanel'] {
+  animation: revealPanel 0.19s ease-out;
+}
+@keyframes revealPanel {
+  from {
+    transform: translateY(5px);
+    opacity: 0.1;
+  }
+}
+#done {
+  margin-top: 20px;
+  height: 44px;
+  font-size: 16px;
+}
+.option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14px 0 8px;
+}
+.option input {
+  height: 21px;
+  width: 21px;
+}
+#level {
+  width: 100%;
+  margin: 0;
+}
+#guide fieldset {
+  padding: 14px 14px 0;
+  margin-bottom: 14px;
+}
+#guide fieldset p {
+  font-size: 14px;
+}
+#exportCard,
+.actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  align-items: center;
+}
+#exportCard label {
+  font-size: 14px;
+  font-weight: 500;
+}
+#exportCard svg {
+  width: 18px;
+}
+#snap {
+  background: var(--gold);
+}
+#video {
+  display: block;
+  width: 100%;
+  max-height: 48vh;
+  border-radius: 12px;
+}
+#video:not([src]) {
+  height: auto;
+}
+#progress {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 18px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+progress {
+  accent-color: var(--ink);
+  height: 16px;
+  max-width: 100%;
+}
+.dust {
+  position: absolute;
+  top: 55%;
+  height: 3%;
+  aspect-ratio: 1;
+  background: #fff6c9;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.catEar {
+  transform-origin: -100px -95px;
+  animation: twitch 4.4s infinite;
+}
+.dogEar {
+  transform-origin: -75px -90px;
+  animation: twitch 5.1s infinite reverse;
+}
+@keyframes twitch {
+  0%,
+  61%,
+  69%,
+  100% {
+    transform: none;
+  }
+  63%,
+  67% {
+    transform: skewX(3deg) scaleY(0.86);
+  }
+  65% {
+    transform: skewX(-4deg);
+  }
+}
+#arena:not([data-outcome]) #cat .head {
+  animation: taunt 7s ease-in-out infinite;
+}
+#arena:not([data-outcome]) #dog .head {
+  animation: taunt 7s -3.5s ease-in-out infinite;
+}
+@keyframes taunt {
+  0%,
+  72%,
+  88%,
+  100% {
+    transform: none;
+  }
+  76%,
+  83% {
+    transform: translate(9px, 9px) rotate(6deg);
+  }
+  79% {
+    transform: translate(4px, -3px) rotate(-2deg);
+  }
+}
+#arena[data-pose='salute'][data-outcome='dog'] #dog .guard,
+#arena[data-pose='salute'][data-outcome='cat'] #cat .guard {
+  animation: salute 1.25s ease-in-out infinite;
+}
+@keyframes salute {
+  0%,
+  100% {
+    transform: translate(-81px, -160px) rotate(-12deg);
+  }
+  50% {
+    transform: translate(-76px, -178px) rotate(8deg);
+  }
+}
+@media (max-width: 990px) {
+  #exportCard {
+    justify-content: center;
+  }
+  .scoreboard {
+    gap: 12px;
+  }
+  .tally + .tally {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .scoreboard {
+    width: 93%;
+    padding: 12px 6px 6px;
+    gap: 0;
+    justify-content: space-evenly;
+    margin-bottom: 15px;
+  }
+  .tally {
+    flex-direction: column;
+    gap: 2px;
+    font-size: clamp(10px, 2.8vw, 13px);
+    flex: 1;
+  }
+  .tally + .tally {
+    padding-left: 0;
+  }
+  .tally b {
+    font-size: 15px;
+  }
+  #clearScore {
+    width: 27px;
+  }
+
+  #choose,
+  #camera {
+    font-size: 15px;
+    padding: 0 11px;
+    height: 47px;
+    gap: 5px;
+  }
+  #choose svg,
+  #camera svg {
+    width: 18px;
+  }
+  #drop {
+    padding: 14px 4px;
+    gap: 13px 10px;
+  }
+  footer {
+    justify-content: center;
+    gap: 5px 20px;
+  }
+  #mode {
+    width: 100%;
+    order: -1;
+  }
+  #privacyLink {
+    margin: 0;
+    min-height: 36px;
+  }
+  #guide {
+    padding: 18px 14px;
+  }
+  #guide h2,
+  #cameraDialog h2 {
+    font-size: 23px;
+  }
+  #guide p {
+    font-size: 15px;
+  }
+  #close {
+    right: 6px;
+    top: 17px;
+  }
+  [role='tablist'] {
+    gap: 0;
+    margin-right: 26px;
+  }
+  [role='tab'] {
+    font-size: clamp(12px, 3.3vw, 15px);
+    padding: 8px 6px;
+  }
+  #exportCard {
+    gap: 8px 14px;
+  }
+}
+@media (max-width: 370px) {
+  #choose,
+  #camera {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+}

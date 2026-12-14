@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="10" fill="#0a0a0b"/>
-  <path d="M9 9h23v46H9z" fill="#f2a03d"/>
-  <path d="M32 9h23v46H32z" fill="#5ec8b4"/>
-  <path d="M32 9v46" stroke="#0a0a0b" stroke-width="5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g transform="rotate(-10 24 24)" fill="#171521"><ellipse cx="8" cy="20" rx="5" ry="7"/><ellipse cx="18" cy="10" rx="5" ry="7"/><ellipse cx="31" cy="10" rx="5" ry="7"/><ellipse cx="41" cy="20" rx="5" ry="7"/><path d="M9 34Q24 6 39 34Q44 49 28 43Q24 41 18 44Q4 47 9 34"/></g></svg>

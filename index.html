@@ -1,208 +1,270 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp" data-buttons="solid" data-motion>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CAT v DOG — one photo, one verdict</title>
-  <meta name="description" content="Drop one photo. A MobileNet trained on 12,000 cats and dogs picks a side. The verdict runs in your browser; the photo is never uploaded.">
-  <meta name="page-type" content="software">
-  <meta name="site-kind" content="software">
-  <meta name="theme-color" content="#0a0a0b">
-  <meta property="og:title" content="CAT v DOG — one photo, one verdict">
-  <meta property="og:description" content="Drop one photo. The cat and the dog settle it. Nothing leaves your browser.">
-  <meta property="og:type" content="website">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <script>
-    document.documentElement.dataset.motion =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full';
-  </script>
-</head>
-<body>
-  <canvas id="rain" aria-hidden="true"></canvas>
-  <a class="skip" href="#arena">Skip to the arena</a>
-
-  <header class="rail">
-    <div class="wrap rail-inner">
-      <a class="wordmark" href="#top" aria-label="CAT v DOG, back to the top">
-        <span class="wordmark-cat">CAT</span><span class="wordmark-v" aria-hidden="true">v</span><span class="wordmark-dog">DOG</span>
-      </a>
-      <p class="rail-meta">A MobileNet with opinions</p>
-      <nav class="rail-nav" aria-label="Main">
-        <a href="#call">The call</a>
-        <a href="#arena">Arena</a>
-        <button class="motion" id="motion" type="button" aria-label="Motion" aria-pressed="true">
-          <i aria-hidden="true"></i><span id="motionLabel">Motion: on</span>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PawBrawl | Cat vs Dog AI Photo Arena</title>
+    <meta
+      name="description"
+      content="Pick a photo and watch the cat and dog settle the score. PawBrawl detects pets and people right in your browser."
+    />
+    <meta property="og:title" content="PawBrawl | Cat vs Dog AI Photo Arena" />
+    <meta
+      property="og:image"
+      content="https://dawgvscat.vercel.app/arena.jpg"
+    />
+    <link rel="icon" href="./favicon.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <h1>
+          <img src="./favicon.svg" alt="" /><span>Paw<em>Brawl</em></span>
+        </h1>
+        <nav>
+          <button id="info" aria-label="How it works">
+            <span data-icon="help"></span><span>How it works</span>
+          </button>
+          <button
+            id="sound"
+            aria-label="Sound"
+            aria-pressed="true"
+            title="Toggle sound"
+          ></button>
+          <button
+            id="motion"
+            aria-label="Animations"
+            aria-pressed="true"
+            title="Toggle animations"
+          ></button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="arena" aria-label="Cat versus dog boxing ring">
+        <div id="scene"></div>
+        <button
+          id="demo"
+          aria-label="Play or stop a practice fight"
+          aria-pressed="false"
+          title="Play practice fight"
+        ></button>
+        <div class="corner left">TEAM CAT</div>
+        <div class="corner right">TEAM DOG</div>
+        <div id="call" hidden></div>
+      </section>
+      <div class="scoreboard" role="group" aria-label="Session scoreboard">
+        <div class="tally"><span>Cat wins</span><b id="score-cat">0</b></div>
+        <div class="tally"><span>Dog wins</span><b id="score-dog">0</b></div>
+        <div class="tally"><span>Hugs</span><b id="score-both">0</b></div>
+        <div class="tally">
+          <span>Double K.O.</span><b id="score-person">0</b>
+        </div>
+        <button id="clearScore" aria-label="Reset scores" title="Reset scores">
+          <span data-icon="reset"></span>
         </button>
-      </nav>
-    </div>
-  </header>
-
-  <main id="top">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <h1 id="hero-title">
-            <span>Cat or dog.</span>
-            <span>One photo.</span>
-            <span>Let them fight.</span>
-          </h1>
-          <p class="lede">Drop a single photo. A MobileNet trained on 12,000 pets picks a side. The loser gets rained on. Nothing leaves your browser.</p>
-          <dl class="facts">
-            <div><dt>Training photos</dt><dd>12,000</dd></div>
-            <div><dt>Draw threshold</dt><dd>65%</dd></div>
-            <div><dt>Photos uploaded</dt><dd>0</dd></div>
-          </dl>
+      </div>
+      <section class="panel">
+        <div id="start">
+          <div class="intro">
+            <h2>Who’s in your photo?</h2>
+            <p>Drop a photo here to start a round.</p>
+          </div>
+          <div id="drop">
+            <button id="choose">
+              <span data-icon="upload"></span> Choose photo
+            </button>
+            <button id="camera" class="action">
+              <span data-icon="camera"></span>Camera</button
+            ><small>JPG, PNG or WebP · Up to 12 MB</small>
+          </div>
+          <input
+            type="file"
+            id="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          />
         </div>
-
-        <div class="arena" id="arena" data-phase="warmup" data-drag="false">
-          <div class="scorebar">
-            <div class="corner corner-cat" aria-hidden="true">
-              <span>Cat</span><b id="catScore">--</b>
-            </div>
-            <div class="phase">
-              <i class="phase-dot" aria-hidden="true"></i>
-              <span id="phaseText" role="status" aria-live="polite">Warming up</span>
-            </div>
-            <div class="corner corner-dog" aria-hidden="true">
-              <b id="dogScore">--</b><span>Dog</span>
+        <div id="scan" hidden>
+          <div class="photo">
+            <div id="frame">
+              <img id="preview" alt="Selected photo" />
+              <div id="boxes"></div>
             </div>
           </div>
-
-          <div class="stage" id="stage">
-            <div class="stage-grid" aria-hidden="true"></div>
-
-            <div class="idle-panel" id="idlePanel">
-              <button class="drop" id="drop" type="button" aria-describedby="dropHint">
-                <span class="drop-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                <span class="drop-plus" aria-hidden="true">+</span>
-                <span class="drop-title">Drop a photo</span>
-                <span class="drop-hint" id="dropHint">or click to browse — one contender per bout</span>
-                <span class="drop-formats">JPG · PNG · WebP · up to 12 MB</span>
-              </button>
-              <input id="file" class="sr-only" type="file" accept="image/*">
-              <div class="samples">
-                <p>No photo handy? Throw in a <span class="s-cat">cat</span>, a <span class="s-dog">dog</span>, or a toaster.</p>
-                <div class="sample-row">
-                  <button class="sample" type="button" data-sample="cat" aria-label="Try a photo of a cat">
-                    <img src="./samples/cat.jpg" alt=""><span>Cat</span>
-                  </button>
-                  <button class="sample" type="button" data-sample="dog" aria-label="Try a photo of a dog">
-                    <img src="./samples/dog.jpg" alt=""><span>Dog</span>
-                  </button>
-                  <button class="sample" type="button" data-sample="toaster" aria-label="Try a photo of a toaster">
-                    <img src="./samples/toaster.jpg" alt=""><span>Toaster</span>
-                  </button>
-                </div>
-              </div>
+          <div class="details">
+            <div id="engine"></div>
+            <h2 tabindex="-1" id="headline">Scanning…</h2>
+            <div id="progress" hidden>
+              <progress id="download" aria-label="Detector download"></progress
+              ><span id="bytes"></span>
             </div>
-
-            <figure class="photo-panel" id="photoPanel" hidden>
-              <img id="preview" alt="The photo you chose">
-              <figcaption class="photo-meta">
-                <span id="fileName">photo.jpg</span>
-                <button class="link" id="replace" type="button">Replace</button>
-              </figcaption>
-            </figure>
-
-            <div class="fight" id="fight" hidden aria-hidden="true">
-              <div class="fight-shade"></div>
-              <div class="fighter fighter-cat" id="fighterCat"><img src="./emoji/1f431.svg" alt=""><span class="fighter-badge" id="badgeCat" aria-hidden="true"></span></div>
-              <div class="fighter fighter-dog" id="fighterDog"><img src="./emoji/1f436.svg" alt=""><span class="fighter-badge" id="badgeDog" aria-hidden="true"></span></div>
-              <div class="impact" id="impact">POW</div>
-              <div class="fight-caption" id="fightCaption">Round one. No rules.</div>
-              <div class="ko" id="ko">K.O.</div>
-            </div>
-
-            <div class="result-panel" id="resultPanel" hidden>
-              <div class="result-shade" aria-hidden="true"></div>
-              <div class="result-content">
-                <div class="result-stamp" id="resultStamp">CAT</div>
-                <p class="result-line" id="resultLine">The dog is appealing.</p>
-              </div>
-            </div>
-
-            <div class="error-panel" id="errorPanel" hidden>
-              <p class="error-title">That one didn't load.</p>
-              <p class="error-line" id="errorLine">Try a JPG, PNG, or WebP.</p>
-              <button class="link" id="errorReset" type="button">Start over</button>
+            <div id="stats" aria-live="polite"></div>
+            <p id="note"></p>
+            <button id="reset">Cancel</button>
+            <button id="replay" hidden>Replay round</button>
+            <div id="exportCard" hidden>
+              <button id="save" class="textButton">
+                <span data-icon="download"></span>Save result card</button
+              ><label
+                ><input type="checkbox" id="withPhoto" /> Include photo</label
+              >
             </div>
           </div>
-
-          <div class="actionbar">
-            <p class="action-hint" id="actionHint">One photo. One verdict.</p>
-            <button class="btn btn-primary" id="analyze" type="button" disabled>Analyze the photo</button>
-          </div>
         </div>
+        <p id="error" role="alert"></p>
+      </section>
+      <div id="samples"><b>Try a sample</b></div>
+      <footer>
+        <a
+          href="https://github.com/kauie"
+          target="_blank"
+          rel="noopener noreferrer"
+          id="credit"
+          ><svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 22v-4a4 4 0 0 0-1-3c3 0 6-2 6-6a5 5 0 0 0-1.5-3.5 5 5 0 0 0-.1-3.5s-1.2-.2-3.8 1.5a13 13 0 0 0-6 0C6 1.8 4.8 2 4.8 2a5 5 0 0 0-.1 3.5A5 5 0 0 0 3 9c0 4 3 6 6 6a4 4 0 0 0-1 3v4M8 19c-4 1-4-2-6-2"
+            /></svg
+          >Made by @kauie</a
+        ><button id="privacyLink">Privacy</button>
+        <button id="mode">
+          <span data-icon="lock"></span
+          ><span id="privacy">On device · Photos stay private</span
+          ><span data-icon="settings"></span>
+        </button>
+      </footer>
+    </main>
+    <dialog id="guide" aria-label="Arena guide">
+      <button id="close" aria-label="Close">×</button>
+      <div role="tablist" aria-label="Arena guide">
+        <button role="tab" id="howTab" aria-controls="how">How it works</button>
+        <button role="tab" id="privacyTab" aria-controls="policy">
+          Privacy
+        </button>
+        <button role="tab" id="settingsTab" aria-controls="settings">
+          Settings
+        </button>
       </div>
-    </section>
-
-    <section class="call" id="call" aria-labelledby="call-title">
-      <div class="wrap">
-        <div class="call-head">
-          <h2 id="call-title">Three things decide it.</h2>
-          <p>None of them is your camera roll. The photo is read in this tab, resized to 160 × 160, and scored twice — straight and mirrored.</p>
-        </div>
-        <ol class="tape">
-          <li>
-            <span class="tape-num">01</span>
-            <div>
-              <h3>One photo, two passes</h3>
-              <p>The original and its mirror are averaged, so a sideways cat still has a fair shot.</p>
-            </div>
-          </li>
-          <li>
-            <span class="tape-num">02</span>
-            <div>
-              <h3>Two networks</h3>
-              <p>A cat/dog head makes the call. An ImageNet gate checks it is a pet at all.</p>
-            </div>
-          </li>
-          <li>
-            <span class="tape-num">03</span>
-            <div>
-              <h3>65% or it's a draw</h3>
-              <p>Below that, nobody wins, both emojis keep falling, and the judges take the heat.</p>
-            </div>
-          </li>
-        </ol>
-        <p class="privacy"><b>11 MB of weights, loaded once.</b> Everything after that runs on your device. The photo is never uploaded.</p>
+      <section id="how" role="tabpanel" aria-labelledby="howTab" tabindex="0">
+        <h2>Who's getting in the ring?</h2>
+        <p>
+          Pick a photo and we'll look for cats, dogs and people. The fighters
+          settle the rest.
+        </p>
+        <p>
+          Found a cat? Team Cat wins. Found a dog? Team Dog wins. Got both in
+          the same photo? They'll put their differences aside and hug.
+        </p>
+        <p>Just a human? Somehow, you knocked them both out.</p>
+        <h3>What do the boxes mean?</h3>
+        <p>
+          Each box marks one subject. If you're holding your dog, you can both
+          get a box. Your dog gets the win.
+        </p>
+        <p>
+          The percentage tells you how confident the model feels about that box.
+          It can miss a pet in the distance or mistake a blurry face for
+          something else. Try a closer, brighter shot if the result looks off.
+        </p>
+        <p>Tap VS for a practice fight. It won't change the score.</p>
+      </section>
+      <section
+        id="policy"
+        role="tabpanel"
+        aria-labelledby="privacyTab"
+        tabindex="0"
+        hidden
+      >
+        <h2>What happens to my photo?</h2>
+        <h3>Do you save it?</h3>
+        <p>
+          No. The arena keeps your preview on screen until you start a new round
+          or leave the page. There's no photo history. If you save a result
+          card, you choose whether to include the photo.
+        </p>
+        <h3>Does it leave my device?</h3>
+        <p>
+          Your browser scans it here.
+          <span id="serverNotice"
+            >If you switch to server mode, the app sends the photo and any
+            embedded details, such as location, to the configured server. The
+            current server processes it in memory without saving it to
+            disk.</span
+          >
+        </p>
+        <h3>What about the camera?</h3>
+        <p>
+          The camera opens only when you ask. The preview stays on your device.
+          When you take a photo, the same scan settings apply.
+        </p>
+        <h3>Do you train the AI on my photos?</h3>
+        <p>No. The app uses a model that's already trained.</p>
+        <h3>What does the site remember?</h3>
+        <p>
+          Your browser can remember your volume, sound and animation choices.
+          You can reset them in Settings. Reloading clears the scores and
+          switches scanning back to your device.
+        </p>
+      </section>
+      <section
+        id="settings"
+        role="tabpanel"
+        aria-labelledby="settingsTab"
+        tabindex="0"
+        hidden
+      >
+        <h2>Arena settings</h2>
+        <label class="option"
+          >Sound effects<input id="effects" type="checkbox"
+        /></label>
+        <label class="option" for="level"
+          >Volume <output id="volumeValue" for="level"></output
+        ></label>
+        <input id="level" type="range" min="0" max="100" step="1" value="55" />
+        <label class="option"
+          >Animations<input id="animations" type="checkbox"
+        /></label>
+        <fieldset id="modeOptions">
+          <legend>Scan photos</legend>
+          <label
+            ><input type="radio" name="mode" value="device" checked /> On this
+            device</label
+          >
+          <p>
+            Photos stay in this tab. The first scan loads about 100 MB of files.
+          </p>
+          <label
+            ><input type="radio" name="mode" value="server" /> On the
+            server</label
+          >
+          <p>
+            Sends your photo to the configured API for processing. Requires a
+            running server.
+          </p>
+        </fieldset>
+        <button id="defaults" class="textButton">Reset preferences</button>
+      </section>
+      <button id="done">Done</button>
+    </dialog>
+    <dialog id="cameraDialog" aria-labelledby="camTitle">
+      <h2 id="camTitle">Take a photo</h2>
+      <p id="camNote" role="status"></p>
+      <video muted playsinline autoplay id="video"></video>
+      <div class="actions">
+        <button id="snap" class="action" disabled>Take photo</button
+        ><button id="cancelCam" class="action">Cancel</button>
       </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer-grid">
-      <p class="footer-mark"><span>CAT</span><i>v</i><span>DOG</span></p>
-      <p class="footer-note">No photos are uploaded. No pets were consulted.</p>
-      <p class="footer-credits">Emoji art: Twemoji, CC-BY 4.0 · Cat and dog photos: Unsplash · Toaster: Leon Brooks, public domain · Model: MobileNetV2, trained on the Kaggle Cats vs Dogs set.</p>
-    </div>
-  </footer>
-
-  <dialog class="verdict" id="verdict" aria-labelledby="verdictTitle">
-    <div class="verdict-card">
-      <div class="verdict-top" id="verdictTop" aria-hidden="true"></div>
-      <button class="verdict-close" id="verdictClose" type="button" aria-label="Close the verdict">×</button>
-      <p class="verdict-kicker" id="verdictKicker">The judges have decided</p>
-      <h2 class="verdict-title" id="verdictTitle" tabindex="-1">CAT WINS</h2>
-      <p class="verdict-line" id="verdictText">The dog is appealing. The appeal was denied.</p>
-      <div class="verdict-score" id="verdictScore">
-        <div class="score-row">
-          <div class="score-side score-side-cat"><span class="score-cat">CAT</span><b id="verdictCat">0%</b></div>
-          <div class="score-side score-side-dog"><span class="score-dog">DOG</span><b id="verdictDog">0%</b></div>
-        </div>
-        <div class="split" aria-hidden="true"><i class="split-cat" id="splitCat"></i><i class="split-dog" id="splitDog"></i></div>
-      </div>
-      <p class="confidence"><b id="verdictConf">0%</b><span>confidence</span></p>
-      <p class="gate-note" id="gateNote" hidden></p>
-      <div class="verdict-exhibit"><img id="verdictImg" alt="The photo you submitted"></div>
-      <div class="verdict-actions">
-        <button class="btn btn-primary" id="runBack" type="button">Run it back</button>
-        <button class="link" id="verdictStay" type="button">Keep looking at it</button>
-      </div>
-      <p class="verdict-fine">One photo per bout. The house does not accept appeals.</p>
-    </div>
-  </dialog>
-
-  <script type="module" src="/src/main.js"></script>
-</body>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>

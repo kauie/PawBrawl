@@ -1,330 +1,376 @@
-/**
- * The 3.5 second broadcast fight.
- *
- * start()  — entrance plus three exchanges; resolves when the ring is clear
- * finish() — waits for the exchanges, then knocks the loser out
- * stop()   — cancels everything and restores the starting positions
- */
-
-export function createFight({ fightEl, stageEl, catEl, dogEl, impactEl, captionEl, koEl, badgeCat, badgeDog, reduced = false }) {
-  const live = new Set();
-  const timers = new Set();
-  let calm = reduced;
-  let cancelled = true;
-  let ready = Promise.resolve();
-  let started = false;
-
-  function anim(el, frames, options) {
-    if (!el || !el.animate) return Promise.resolve();
-
-    let keyframes = frames;
-    let settings = options;
-
-    if (calm) {
-      // Reduced motion keeps the storytelling but drops movement:
-      // fades and type changes only, with shorter durations.
-      keyframes = frames.map((frame) => {
-        const next = {};
-        if (frame.opacity !== undefined) next.opacity = frame.opacity;
-        if (frame.offset !== undefined) next.offset = frame.offset;
-        return next;
-      });
-      settings = { ...options, duration: Math.min(options?.duration || 300, 420) };
+import { artwork } from './art.js'
+const $ = (id) => document.getElementById(id)
+$('scene').innerHTML = artwork()
+import { cue, silence } from './audio.js'
+let sequence,
+  animations = [],
+  previous = -1
+const combos = [
+  ['slip', 'hit', 'clash', 'slip', 'hit', 'clash'],
+  ['hit', 'slip', 'hit', 'hit', 'clash'],
+  ['clash', 'hit', 'slip', 'clash', 'hit'],
+  ['slip', 'slip', 'hit', 'clash', 'hit', 'hit'],
+]
+function dust(dir) {
+  for (let i = 0; i < 8; i++) {
+    const mote = document.createElement('i')
+    mote.className = 'dust'
+    mote.style.left = 50 + dir * (13 + Math.random() * 7) + '%'
+    $('arena').append(mote)
+    const anim = mote.animate(
+      [
+        { opacity: 0, transform: 'scale(.2)' },
+        { opacity: 0.82, offset: 0.18 },
+        {
+          opacity: 0,
+          transform:
+            'translate(' +
+            dir * (30 + Math.random() * 75) +
+            'px,' +
+            (-30 + Math.random() * 85) +
+            'px) scale(1.7)',
+        },
+      ],
+      { duration: 330 + Math.random() * 220, easing: 'ease-out' },
+    )
+    anim.onfinish = () => mote.remove()
+  }
+}
+function play(node, steps, ms, options = {}) {
+  const a = node.animate(steps, { duration: ms, easing: 'linear', ...options })
+  animations.push(a)
+  a.onfinish = () => {
+    animations = animations.filter((x) => x !== a)
+  }
+}
+function move(node, frames, ms) {
+  play(
+    node,
+    frames.map(([offset, x, y, r = 0, k = 1]) => ({
+      offset,
+      transform:
+        'translate(' +
+        x +
+        'px,' +
+        y +
+        'px) rotate(' +
+        r +
+        'deg) scale(' +
+        k +
+        ')',
+    })),
+    ms,
+  )
+}
+function later(fn, ms) {
+  const id = setTimeout(fn, ms)
+  sequence.signal.addEventListener('abort', () => clearTimeout(id), {
+    once: true,
+  })
+}
+function strike(side, kind) {
+  const a = $(side),
+    b = $(side === 'cat' ? 'dog' : 'cat'),
+    dir = side === 'cat' ? 1 : -1
+  const dodge = kind === 'slip',
+    finish = kind === 'win',
+    clash = kind === 'clash'
+  const dur = finish ? 820 : 620
+  // Keep the forearm anchored while the glove follows the punch.
+  const limbs = [a, b].map((f) => [
+    f.querySelector('.lead'),
+    f.querySelectorAll('.arm path'),
+  ])
+  const signal = sequence.signal
+  const start = performance.now()
+  function follow(now) {
+    if (signal.aborted) return
+    for (const [glove, paths] of limbs) {
+      const { x, y } = new DOMPoint(132, 145).matrixTransform(
+        new DOMMatrix(getComputedStyle(glove).transform),
+      )
+      for (const path of paths) path.setAttribute('d', 'M72 192L' + x + ' ' + y)
     }
-
-    const animation = el.animate(keyframes, settings);
-    live.add(animation);
-    return animation.finished
-      .catch(() => {})
-      .then(() => {
-        live.delete(animation);
-        if (!settings || !settings.keep) {
-          try {
-            animation.cancel();
-          } catch (err) {
-            /* already gone */
-          }
-        }
-      });
+    if (!signal.aborted && now - start < dur + 100)
+      requestAnimationFrame(follow)
   }
-
-  function sleep(ms) {
-    return new Promise((resolve) => {
-      const entry = { resolve };
-      entry.id = setTimeout(() => {
-        timers.delete(entry);
-        resolve();
-      }, ms);
-      timers.add(entry);
-    });
+  requestAnimationFrame(follow)
+  move(
+    a,
+    [
+      [0, 0, 0],
+      [0.28, -48, 23, -10],
+      [0.44, 167, -8, 9],
+      [0.57, 151, 0, 7],
+      [0.82, 30, 10, -4],
+      [1, 0, 0],
+    ],
+    dur,
+  )
+  move(
+    a.querySelector('.lead'),
+    [
+      [0, 0, 0],
+      [0.28, -42, 12, 18],
+      [0.44, clash ? -12 : 140, -104, -23, 1.16],
+      [0.55, clash ? -18 : 130, -98, -19, 1.12],
+      [0.84, -15, 6],
+      [1, 0, 0],
+    ],
+    dur,
+  )
+  move(
+    a.querySelector('.head'),
+    [
+      [0, 0, 0],
+      [0.26, -10, 8, -8],
+      [0.44, 15, -6, 5],
+      [1, 0, 0],
+    ],
+    dur,
+  )
+  if (clash) {
+    move(
+      b,
+      [
+        [0, 0, 0],
+        [0.28, -32, 16, -7],
+        [0.44, 144, 0, 7],
+        [0.59, 105, 0, 4],
+        [1, 0, 0],
+      ],
+      dur,
+    )
+    move(
+      b.querySelector('.lead'),
+      [
+        [0, 0, 0],
+        [0.29, -32, 12],
+        [0.44, 0, -90, -17],
+        [0.59, 0, -87, -13],
+        [1, 0, 0],
+      ],
+      dur,
+    )
+  } else if (dodge) {
+    move(
+      b,
+      [
+        [0, 0, 0],
+        [0.23, 0, 0],
+        [0.42, 8, 133, 15],
+        [0.59, 26, 121, 10],
+        [0.8, 50, 0, -6],
+        [1, 0, 0],
+      ],
+      dur,
+    )
+  } else {
+    move(
+      b,
+      [
+        [0, 0, 0],
+        [0.43, 20, 0],
+        [0.5, -57, -12, -10],
+        [0.69, finish ? -145 : -38, finish ? 80 : 15, finish ? -38 : -9],
+        [1, 0, 0],
+      ],
+      dur,
+    )
+    move(
+      b.querySelector('.head'),
+      [
+        [0, 0, 0],
+        [0.43, 0, 0],
+        [0.51, -8, -6, -19],
+        [1, 0, 0],
+      ],
+      dur,
+    )
   }
-
-  function impact(word) {
-    impactEl.textContent = word;
-    anim(
-      impactEl,
-      [
-        { opacity: 0, transform: 'translate(-50%, -50%) rotate(-12deg) scale(0.4)' },
-        { opacity: 1, transform: 'translate(-50%, -50%) rotate(-6deg) scale(1.12)', offset: 0.24 },
-        { opacity: 1, transform: 'translate(-50%, -50%) rotate(-4deg) scale(1)', offset: 0.62 },
-        { opacity: 0, transform: 'translate(-50%, -50%) rotate(0deg) scale(1.34)' },
-      ],
-      { duration: 540, easing: 'cubic-bezier(.18,.75,.3,1)' },
-    );
-    anim(
-      fightEl,
-      [
-        { transform: 'translate(0, 0)' },
-        { transform: 'translate(-5px, 3px)' },
-        { transform: 'translate(4px, -3px)' },
-        { transform: 'translate(-2px, 2px)' },
-        { transform: 'translate(0, 0)' },
-      ],
-      { duration: 260, easing: 'linear' },
-    );
-  }
-
-  async function enter(el, dir) {
-    await anim(
-      el,
-      [
-        { transform: `translateX(${dir * 130}%) rotate(${dir * 24}deg)`, opacity: 0 },
-        { transform: 'translateX(-4%) rotate(2deg)', opacity: 1, offset: 0.72 },
-        { transform: `translateX(0) rotate(${dir * 3}deg)`, opacity: 1 },
-      ],
-      { duration: 600, easing: 'cubic-bezier(.16,.9,.3,1.14)' },
-    );
-  }
-
-  async function exchange(attacker, defender, dir, word, caption) {
-    if (cancelled) return;
-    captionEl.textContent = caption;
-    anim(
-      captionEl,
-      [
-        { opacity: 0, transform: 'translate(-50%, 7px)' },
-        { opacity: 1, transform: 'translate(-50%, 0)' },
-      ],
-      { duration: 240, easing: 'ease-out' },
-    );
-
-    await anim(
-      attacker,
-      [
-        { transform: 'translateX(0) rotate(0deg)' },
-        { transform: `translateX(${-dir * 7}%) rotate(${-dir * 7}deg)` },
-      ],
-      { duration: 180, easing: 'ease-in' },
-    );
-
-    if (cancelled) return;
-
-    const land = 130;
-    const flashEntry = { resolve() {} };
-    flashEntry.id = setTimeout(() => {
-      timers.delete(flashEntry);
-      if (!cancelled) impact(word);
-    }, land);
-    timers.add(flashEntry);
-
-    anim(
-      defender,
-      [
-        { transform: 'translateX(0) rotate(0deg)' },
-        { transform: `translateX(${dir * 10}%) rotate(${dir * 10}deg)` },
-        { transform: 'translateX(0) rotate(0deg)' },
-      ],
-      { duration: 360, delay: land, easing: 'ease-out' },
-    );
-
-    await anim(
-      attacker,
-      [
-        { transform: `translateX(${-dir * 7}%) rotate(${-dir * 7}deg)` },
-        { transform: `translateX(${dir * 25}%) rotate(${dir * 14}deg)`, offset: 0.38 },
-        { transform: 'translateX(0) rotate(0deg)' },
-      ],
-      { duration: 520, easing: 'cubic-bezier(.28,.72,.28,1)' },
-    );
-
-    await sleep(200);
-  }
-
-  async function sequence() {
-    captionEl.textContent = 'Round one. No rules.';
-    if (calm) {
-      await anim(captionEl, [{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
-      await sleep(420);
-      await exchange(catEl, dogEl, 1, 'POW', 'The cat opens with a slap.');
-      await exchange(dogEl, catEl, -1, 'BONK', 'The dog returns fire.');
-      await exchange(catEl, dogEl, 1, 'WHAM', 'Somebody is getting rained on.');
-      await exchange(dogEl, catEl, -1, 'KABOOM', 'The final exchange. No mercy.');
-      captionEl.textContent = 'The judges check the tape.';
-      await sleep(320);
-      return;
+  later(() => {
+    cue(kind, dir)
+    if (!dodge) {
+      dust(clash ? 0 : dir)
+      // Hold contact briefly, then release the recoil.
+      const held = animations.filter((a) => a.playState === 'running')
+      held.forEach((a) => a.pause())
+      later(
+        () =>
+          held.forEach((a) => {
+            if (a.playState === 'paused') a.play()
+          }),
+        finish ? 66 : 36,
+      )
     }
-    await Promise.all([enter(catEl, -1), enter(dogEl, 1)]);
-    if (cancelled) return;
-    await sleep(150);
-    await exchange(catEl, dogEl, 1, 'POW', 'The cat opens with a slap.');
-    await exchange(dogEl, catEl, -1, 'BONK', 'The dog returns fire.');
-    await exchange(catEl, dogEl, 1, 'WHAM', 'Somebody is getting rained on.');
-    await exchange(dogEl, catEl, -1, 'KABOOM', 'The final exchange. No mercy.');
-    await sleep(250);
-    captionEl.textContent = 'The judges check the tape.';
-  }
-
-  function start() {
-    stop();
-    started = true;
-    cancelled = false;
-    ready = sequence().catch(() => {});
-    return ready;
-  }
-
-  function showKo(word) {
-    koEl.textContent = word;
-    return anim(
-      koEl,
+    if (dodge) return
+    $('pow').textContent = clash ? 'BAM!' : finish ? 'K.O.!' : 'POW!'
+    const x = 600 + (clash ? 0 : dir * 140)
+    play(
+      $('impact'),
+      [0.22, finish ? 1.35 : 0.89, 0.64].map((k, i) => ({
+        transform:
+          'translate(' +
+          x +
+          'px,206px) rotate(' +
+          (i * 10 - 17) +
+          'deg) scale(' +
+          k +
+          ')',
+        opacity: i === 2 ? 0 : 1,
+      })),
+      270,
+    )
+    move(
+      $('scene'),
       [
-        { opacity: 0, transform: 'translate(-50%, -50%) rotate(-12deg) scale(0.5)' },
-        { opacity: 1, transform: 'translate(-50%, -50%) rotate(-8deg) scale(1.05)', offset: 0.3 },
-        { opacity: 1, transform: 'translate(-50%, -50%) rotate(-8deg) scale(1)', offset: 0.8 },
-        { opacity: 0, transform: 'translate(-50%, -50%) rotate(-6deg) scale(1.1)' },
+        [0, 0, 0],
+        [0.16, -7 * dir, 3],
+        [0.4, 5 * dir, -4],
+        [0.66, -3, 1],
+        [1, 0, 0],
       ],
-      { duration: 900, easing: 'cubic-bezier(.18,.8,.3,1)' },
-    );
+      190,
+    )
+  }, dur * 0.43)
+}
+export function stop() {
+  silence()
+  delete $('arena').dataset.pose
+  document.querySelectorAll('.confetti,.dust').forEach((n) => n.remove())
+  sequence?.abort()
+  delete $('arena').dataset.outcome
+  document
+    .querySelectorAll('.arm path')
+    .forEach((path) => path.setAttribute('d', 'M72 192L132 145'))
+  for (const a of animations) a.cancel()
+  animations = []
+  $('versus').style.opacity = 1
+  $('call').hidden = true
+}
+export function fight(quiet = false) {
+  stop()
+  if (!quiet) cue('start')
+  if (document.body.classList.contains('still')) return
+  sequence = new AbortController()
+  $('versus').style.opacity = 0
+  const choice =
+    (previous + 1 + Math.floor(Math.random() * (combos.length - 1))) %
+    combos.length
+  previous = choice
+  const pattern = combos[choice]
+  let n = 0,
+    cat = Math.random() < 0.5
+  function combo() {
+    const side = cat ? 'cat' : 'dog'
+    const kind = pattern[n++ % pattern.length]
+    cat = !cat
+    strike(side, kind)
+    later(combo, 735 + Math.random() * 145)
   }
-
-  async function finish(winner) {
-    if (!started) return;
-    await ready;
-    if (cancelled) return;
-
-    if (badgeCat) badgeCat.textContent = winner === 'cat' ? '\ud83d\udc51\ud83d\udcaa' : '\ud83d\ude35';
-    if (badgeDog) badgeDog.textContent = winner === 'dog' ? '\ud83d\udc51\ud83d\udcaa' : '\ud83d\ude35';
-    requestAnimationFrame(() => {
-      badgeCat?.classList.add('show');
-      badgeDog?.classList.add('show');
-    });
-
-    if (calm) {
-      await showKo(winner === 'draw' ? 'DRAW' : winner === 'disq' ? 'NOPE' : 'K.O.');
-      return;
+  combo()
+}
+export function finish(result, replay = false, quiet = false) {
+  stop()
+  $('arena').dataset.pose = Math.random() < 0.5 ? 'pump' : 'salute'
+  const call = $('call')
+  call.textContent = {
+    cat: 'CAT WINS!',
+    dog: 'DOG WINS!',
+    both: 'BEST BUDS!',
+    person: 'DOUBLE K.O.!',
+    none: 'NO CONTEST',
+    unsure: 'TOO CLOSE!',
+  }[result]
+  $('versus').style.opacity = 0
+  if (document.body.classList.contains('still')) {
+    $('arena').dataset.outcome = result
+    call.hidden = false
+    if (!quiet) cue(result)
+    return
+  }
+  sequence = new AbortController()
+  let delay = 0
+  if (replay) {
+    const left = Math.random() < 0.5
+    strike(left ? 'cat' : 'dog', 'slip')
+    later(() => strike(left ? 'dog' : 'cat', 'hit'), 710)
+    delay = 1430
+  }
+  const win = ['cat', 'dog'].includes(result)
+  if (win) {
+    later(() => strike(result, 'win'), delay)
+    delay += 390
+  } else if (result === 'person') {
+    later(() => strike('cat', 'clash'), delay)
+    delay += 300
+  }
+  later(() => {
+    // Let each knockout take over at the exact point of impact.
+    for (const id of ['cat', 'dog']) {
+      if (result !== 'person' && (!win || id === result)) continue
+      const fighter = $(id)
+      fighter.style.setProperty(
+        '--contact',
+        getComputedStyle(fighter).transform,
+      )
+      for (const anim of animations)
+        if (anim.effect.target === fighter) anim.cancel()
     }
-
-    if (winner === 'cat' || winner === 'dog') {
-      const dir = winner === 'cat' ? 1 : -1;
-      const win = winner === 'cat' ? catEl : dogEl;
-      const lose = winner === 'cat' ? dogEl : catEl;
-      await Promise.all([
-        anim(
-          win,
+    $('arena').dataset.outcome = result
+  }, delay)
+  delay += result === 'both' ? 810 : win || result === 'person' ? 560 : 0
+  later(() => {
+    call.hidden = false
+    play(
+      call,
+      [
+        { scale: 2.1, opacity: 0 },
+        { scale: 0.9, opacity: 1, offset: 0.65 },
+        { scale: 1 },
+      ],
+      300,
+      { easing: 'ease-out' },
+    )
+    if (!quiet) cue(result)
+    if (win) {
+      const colors = ['#ffdc21', '#fffbea', '#ff432d', '#2f67ff']
+      for (let i = 0; i < 32; i++) {
+        const flake = document.createElement('i')
+        flake.className = 'confetti'
+        flake.style.background = colors[i % colors.length]
+        $('arena').append(flake)
+        const sign = i % 2 ? 1 : -1,
+          x = sign * (50 + Math.random() * 260)
+        const a = flake.animate(
           [
-            { transform: 'translateX(0) translateY(0) rotate(0deg)' },
-            { transform: `translateX(${dir * 7}%) translateY(-44px) rotate(${dir * -10}deg)`, offset: 0.42 },
-            { transform: `translateX(${dir * 7}%) translateY(0) rotate(${dir * -4}deg)` },
+            { transform: 'translate(0,0)', opacity: 0 },
+            {
+              transform: 'translate(' + x + 'px,-110px) rotate(170deg)',
+              opacity: 1,
+              offset: 0.32,
+            },
+            {
+              transform: 'translate(' + x * 1.65 + 'px,230px) rotate(520deg)',
+              opacity: 0,
+            },
           ],
-          { duration: 820, easing: 'cubic-bezier(.2,.85,.3,1)' },
-        ),
-        anim(
-          lose,
-          [
-            { transform: 'translateX(0) translateY(0) rotate(0deg)', opacity: 1 },
-            { transform: `translateX(${-dir * 34}%) translateY(22px) rotate(${-dir * 76}deg)`, opacity: 0.3, offset: 0.85 },
-          ],
-          { duration: 760, easing: 'cubic-bezier(.4,0,.72,.44)', keep: true },
-        ),
-        showKo('K.O.'),
-      ]);
-      await sleep(120);
-      return;
-    }
-
-    if (winner === 'draw') {
-      await Promise.all([
-        anim(
-          catEl,
-          [
-            { transform: 'translateX(0) translateY(0) rotate(0deg)', opacity: 1 },
-            { transform: 'translateX(-6%) translateY(18px) rotate(-16deg)', opacity: 0.55 },
-          ],
-          { duration: 700, easing: 'cubic-bezier(.3,0,.6,.6)', keep: true },
-        ),
-        anim(
-          dogEl,
-          [
-            { transform: 'translateX(0) translateY(0) rotate(0deg)', opacity: 1 },
-            { transform: 'translateX(6%) translateY(18px) rotate(16deg)', opacity: 0.55 },
-          ],
-          { duration: 700, easing: 'cubic-bezier(.3,0,.6,.6)', keep: true },
-        ),
-        showKo('DRAW'),
-      ]);
-      await sleep(120);
-      return;
-    }
-
-    await Promise.all([
-      anim(
-        catEl,
-        [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-60%)', opacity: 0 }],
-        { duration: 620, easing: 'ease-in', keep: true },
-      ),
-      anim(
-        dogEl,
-        [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(60%)', opacity: 0 }],
-        { duration: 620, easing: 'ease-in', keep: true },
-      ),
-      showKo('NOPE'),
-    ]);
-    await sleep(120);
-  }
-
-  function resetScene() {
-    koEl.textContent = 'K.O.';
-    impactEl.textContent = 'POW';
-    captionEl.textContent = 'Round one. No rules.';
-    for (const el of [catEl, dogEl, impactEl, koEl, captionEl, fightEl, badgeCat, badgeDog]) {
-      if (!el) continue;
-      try {
-        el.getAnimations().forEach((a) => a.cancel());
-      } catch (err) {
-        /* noop */
+          { duration: 800 + Math.random() * 550, easing: 'ease-out' },
+        )
+        a.onfinish = () => flake.remove()
       }
-      el.style.removeProperty('opacity');
-      el.style.removeProperty('transform');
-      el.classList.remove('show');
-      if (el === badgeCat || el === badgeDog) el.textContent = '';
     }
-  }
-
-  function stop() {
-    cancelled = true;
-    started = false;
-    for (const animation of live) {
-      try {
-        animation.cancel();
-      } catch (err) {
-        /* noop */
-      }
-    }
-    live.clear();
-    for (const timer of timers) {
-      clearTimeout(timer.id);
-      timer.resolve();
-    }
-    timers.clear();
-    resetScene();
-  }
-
-  return {
-    start,
-    finish,
-    stop,
-    setReduced(next) {
-      calm = Boolean(next);
-    },
-    get running() { return started; },
-  };
+    if (win)
+      move(
+        $(result),
+        [
+          [0, 0, 0],
+          [0.24, 0, 24],
+          [0.5, 0, -34, -4],
+          [0.8, 0, 10],
+          [1, 0, 0],
+        ],
+        500,
+      )
+  }, delay)
 }

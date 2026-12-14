@@ -1,36 +1,69 @@
-# CAT v DOG
+# PawBrawl
 
-One photo. One verdict. A MobileNetV2 trained on 12,000 cats and dogs argues with itself in your browser.
+PawBrawl turns a photo into a boxing match between a cat and a dog. The [live arena](https://dawgvscat.vercel.app/) detects cats, dogs and people in your browser, so your photos stay on your device.
 
-Nothing is uploaded. The 11 MB of model weights download once and then inference runs on your device. The page is a static Vite build, so it deploys anywhere (Vercel, GitHub Pages, Netlify) with no backend.
+**[Play PawBrawl](https://dawgvscat.vercel.app/)** · [Run locally](#run-locally) · [Detection results](docs/evaluation.md)
 
-## Run it locally
+[![PawBrawl with Team Cat and Team Dog in the ring, a scoreboard and photo controls](public/arena.jpg)](https://dawgvscat.vercel.app/)
 
-```bash
-npm install
-npm run dev          # http://localhost:5173
-npm run build        # output in dist/
-npm run preview      # serve the build on http://localhost:4173
+## Try a round
+
+Choose **Both** under the arena to see the fighters put their gloves down and hug. Tap **VS** for a practice fight. Neither practice nor replays change the score.
+
+| Who's in the photo? | What happens |
+| --- | --- |
+| A cat or a dog | The pet's team wins by knockout. |
+| A cat and a dog | The fighters hug, even if one has a higher score. |
+| A person with a pet | Both get a label. The pet decides the round. |
+| A person without a pet | Double K.O. |
+| No match or an uncertain result | Nobody scores. Try a closer, brighter photo. |
+
+Use the camera or pick a JPEG, PNG or WebP up to 12 MiB and 40 megapixels. The first scan loads about 100 MB of model and runtime files. You can save a result card as a PNG. It leaves out your photo unless you check **Include photo**.
+
+## Run locally
+
+Install Node.js 22.12 or later and Git. The browser model is included in the repository.
+
+```sh
+git clone https://github.com/kauie/Cat-vs-Dog.git
+cd Cat-vs-Dog
+npm ci
+npm run dev
 ```
 
-## How the verdict works
+Open the local URL Vite prints, usually [localhost:5173](http://localhost:5173/). Select **Cat** to try a photo without granting camera access.
 
-1. The photo is stretched to 160 × 160 and scaled to `[-1, 1]` (MobileNetV2 preprocessing).
-2. It is scored twice, straight and mirrored, and the two passes are averaged — so a sideways cat still gets a fair hearing.
-3. A cat/dog head produces `p_dog`; an ImageNet gate checks the photo is a pet at all (classes 151–285, plus a 10% mass threshold).
-4. Priority of outcomes:
-   - not a pet → **REJECTED**
-   - confidence below 65% → **NO CONTEST**
-   - otherwise → **CAT WINS** or **DOG WINS**
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Check box coordinates, duplicate removal and round outcomes. |
+| `npm run verify` | Build the app and run both browser suites with Chrome installed. |
+| `npm run build` | Create the static site in `dist/`. |
 
-## Motion
+## How the detector works
 
-The page respects your system's "reduce motion" preference and starts in **Motion: off** when it is on. Click **Motion** in the header to turn the rain, the fight and the transitions on. The preference is remembered for the session only.
+A Web Worker runs RT-DETR R50 through ONNX Runtime Web. It checks the photo and a mirrored copy, then takes a closer look at a small uncertain subject when needed. The detector can label several animals and people in one image.
 
-## Credits
+This is an experimental photo game. The percentages beside the boxes are model scores. Tiny subjects, overlapping animals and images on TV screens can fool it. The optional local API matched every target category on 45 of 50 photos in a second COCO validation sample. [See the test method and misses](docs/evaluation.md).
 
-- Emoji art: [Twemoji](https://twemoji.twitter.com/), CC-BY 4.0
-- Cat and dog sample photos: [Unsplash](https://unsplash.com)
-- Toaster sample photo: Leon Brooks, public domain (Wikimedia Commons)
-- Model: MobileNetV2, fine-tuned on the Kaggle Cats vs Dogs set, converted to TensorFlow.js graph models
-- Display type: [Anybody](https://fonts.google.com/specimen/Anybody); body and mono: [Spline Sans](https://fonts.google.com/specimen/Spline+Sans) / [Spline Sans Mono](https://fonts.google.com/specimen/Spline+Sans+Mono)
+## Privacy and local API
+
+The public site runs scans on your device. It keeps no photo history and uses no photos for training. Sound, volume and motion choices stay in browser storage. Reloading clears the scoreboard.
+
+For development, you can compare the browser model with the full-precision model on a local Node server. From a second terminal in the project directory, run the following commands. The download is a one-time step of about 175 MB.
+
+```sh
+npm ci --prefix backend
+node backend/download.mjs
+npm run api
+```
+
+Open **How it works → Settings → On the server** on localhost. This mode sends the photo, including any embedded metadata, to the local API. The server processes it in memory and writes no uploads to disk. Reload to return to on-device scanning.
+
+## Credits and licensing
+
+- Built by [@kauie](https://github.com/kauie). The arena uses original SVG characters and synthesized Web Audio effects.
+- [RT-DETR R50](https://huggingface.co/PekingU/rtdetr_r50vd_coco_o365) and [ONNX Community weights](https://huggingface.co/onnx-community/rtdetr_r50vd_coco_o365/tree/c24553bcd0d5974f3beda1f62f22030033a533ec). The browser uses the FP16 export. [Apache 2.0 model license](docs/model-license.txt).
+- Cat and dog samples from [Unsplash](https://unsplash.com/). Toaster by Leon Brooks. [Sleeping pets](https://commons.wikimedia.org/wiki/File:Cat_and_dog_sleeping_together.jpeg) by Elsa Versailles. [Astronaut Eileen Collins](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) from NASA via scikit-image.
+- [Anybody](https://fonts.google.com/specimen/Anybody) and [Spline Sans](https://fonts.google.com/specimen/Spline+Sans) via Fontsource.
+
+The repository does not currently specify a license for the application code.
