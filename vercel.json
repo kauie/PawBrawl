@@ -2,7 +2,12 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "dawgvscat.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "dawgvscat.vercel.app"
+        }
+      ],
       "destination": "https://pawbrawl.vercel.app/:path*",
       "permanent": true
     }
@@ -10,17 +15,15 @@
   "headers": [
     {
       "source": "/(.*)",
-      "redirects": [
-    {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "dawgvscat.vercel.app" }],
-      "destination": "https://pawbrawl.vercel.app/:path*",
-      "permanent": true
-    }
-  ],
-  "headers": [
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
-        { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" }
+      "headers": [
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        }
       ]
     }
   ]

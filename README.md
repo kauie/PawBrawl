@@ -1,10 +1,10 @@
 # PawBrawl
 
-PawBrawl turns a photo into a boxing match between a cat and a dog. The [live arena](https://dawgvscat.vercel.app/) detects cats, dogs and people in your browser, so your photos stay on your device.
+PawBrawl turns a photo into a boxing match between a cat and a dog. The [live arena](https://pawbrawl.vercel.app/) detects cats, dogs and people in your browser, so your photos stay on your device.
 
-**[Play PawBrawl](https://dawgvscat.vercel.app/)** · [Run locally](#run-locally) · [Detection results](docs/evaluation.md)
+**[Play PawBrawl](https://pawbrawl.vercel.app/)** · [Run locally](#run-locally) · [Detection results](docs/evaluation.md)
 
-[![PawBrawl with Team Cat and Team Dog in the ring, a scoreboard and photo controls](public/arena.jpg)](https://dawgvscat.vercel.app/)
+[![PawBrawl with Team Cat and Team Dog in the ring, a scoreboard and photo controls](public/arena.jpg)](https://pawbrawl.vercel.app/)
 
 ## Try a round
 
@@ -25,8 +25,8 @@ Use the camera or pick a JPEG, PNG or WebP up to 12 MiB and 40 megapixels. The f
 Install Node.js 22.12 or later and Git. The browser model is included in the repository.
 
 ```sh
-git clone https://github.com/kauie/Cat-vs-Dog.git
-cd Cat-vs-Dog
+git clone https://github.com/kauie/PawBrawl.git
+cd PawBrawl
 npm ci
 npm run dev
 ```
